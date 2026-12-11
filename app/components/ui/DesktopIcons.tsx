@@ -41,12 +41,10 @@ import {
   IconFolder,
   IconUser,
   IconTools,
-  IconMail,
   IconBook,
   IconBrowser,
   IconSettings,
   IconBrandSpotify,
-  IconInfoCircle,
   IconFileText,
   IconBriefcase,
   IconMessageCircle,
@@ -56,10 +54,10 @@ import { motion } from 'framer-motion';
 
 // Loading skeleton for lazy-loaded windows
 const WindowLoadingSkeleton = () => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
-    <div className="flex flex-col items-center gap-3 p-6 rounded-xl bg-gray-900/90 border border-white/10">
-      <div className="w-8 h-8 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-      <span className="text-white/70 text-sm">Loading...</span>
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
+    <div className="flex items-center gap-2.5 h-10 px-4 rounded-lg bg-os-card border border-line">
+      <div className="w-3.5 h-3.5 border-[1.5px] border-ink-3 border-t-ink-1 rounded-full animate-spin" />
+      <span className="text-ink-2 text-[13px]">Opening</span>
     </div>
   </div>
 );
@@ -143,7 +141,6 @@ const handlePrefetch = (iconName: string) => {
   prefetchedSet.add(iconName);
   prefetchMap[iconName]?.();
 };
-import { useTheme } from '../../contexts/ThemeContext';
 
 export function DesktopIcons({
   onWallpaperChange,
@@ -151,7 +148,6 @@ export function DesktopIcons({
   onWallpaperChange?: (wallpaper: string) => void;
 }) {
   const deviceType = useDeviceType();
-  const { currentTheme } = useTheme();
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const [showAbout, setShowAbout] = useState(false);
   const [showBooks, setShowBooks] = useState(false);
@@ -236,61 +232,51 @@ export function DesktopIcons({
     () => [
       {
         name: 'About Me',
-        icon: <IconUser size={32} />,
-        color: currentTheme.colors.iconBlue,
+        icon: <IconUser size={22} stroke={1.5} />,
       },
       {
         name: 'Resume',
-        icon: <IconFileText size={32} />,
-        color: currentTheme.colors.iconRed,
+        icon: <IconFileText size={22} stroke={1.5} />,
         action: () => {
           setShowPdf(true);
         },
       },
       {
         name: 'Projects',
-        icon: <IconFolder size={32} />,
-        color: currentTheme.colors.iconYellow,
+        icon: <IconFolder size={22} stroke={1.5} />,
       },
       {
         name: 'Skills',
-        icon: <IconTools size={32} />,
-        color: currentTheme.colors.iconGreen,
+        icon: <IconTools size={22} stroke={1.5} />,
       },
       {
         name: 'Experience',
-        icon: <IconBriefcase size={32} />,
-        color: currentTheme.colors.iconGreen,
+        icon: <IconBriefcase size={22} stroke={1.5} />,
       },
       {
         name: 'Books',
-        icon: <IconBook size={32} />,
-        color: currentTheme.colors.iconYellow,
+        icon: <IconBook size={22} stroke={1.5} />,
       },
       {
         name: 'Browser',
-        icon: <IconBrowser size={32} />,
-        color: currentTheme.colors.iconBlue,
+        icon: <IconBrowser size={22} stroke={1.5} />,
         action: () => setShowBrowser(true),
       },
       {
         name: 'Settings',
-        icon: <IconSettings size={32} />,
-        color: currentTheme.colors.iconPurple,
+        icon: <IconSettings size={22} stroke={1.5} />,
       },
       {
         name: 'My Spotify',
-        icon: <IconBrandSpotify size={28} />,
-        color: currentTheme.colors.iconSpotify,
+        icon: <IconBrandSpotify size={22} stroke={1.5} />,
         action: () => setShowSpotify(true),
       },
       {
         name: 'Pranav AI',
-        icon: <IconMessageCircle size={32} />,
-        color: currentTheme.colors.iconPurple,
+        icon: <IconMessageCircle size={22} stroke={1.5} />,
       },
     ],
-    [currentTheme]
+    []
   );
 
   // Get layout classes based on device type
@@ -316,19 +302,6 @@ export function DesktopIcons({
       case 'desktop':
       default:
         return 'w-20';
-    }
-  };
-
-  // Get icon size classes based on device type
-  const getIconSizeClasses = () => {
-    switch (deviceType) {
-      case 'mobile':
-        return 'text-2xl';
-      case 'tablet':
-        return 'text-3xl';
-      case 'desktop':
-      default:
-        return 'text-4xl';
     }
   };
 
@@ -363,7 +336,7 @@ export function DesktopIcons({
                 type="button"
                 aria-label={icon.name}
                 key={icon.name}
-                className={`group flex flex-col items-center gap-1 cursor-pointer touch-target tap-feedback bg-transparent border-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg ${getIconContainerClasses()} ${selectedIcon === icon.name ? 'bg-white/20 p-2' : 'p-2'}`}
+                className={`group flex flex-col items-center gap-1 cursor-pointer touch-target tap-feedback bg-transparent border-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg ${getIconContainerClasses()} ${selectedIcon === icon.name ? 'bg-white/10 p-2' : 'p-2'}`}
                 onClick={e => handleIconClick(e, icon.name, icon.action)}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -372,29 +345,14 @@ export function DesktopIcons({
                   }
                 }}
                 onMouseEnter={() => handlePrefetch(icon.name)}
-                whileTap={{ scale: 0.92 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.12 }}
               >
-                <div
-                  className={`p-2 sm:p-3 rounded-lg backdrop-blur-md transition-all`}
-                  style={{
-                    backgroundColor: currentTheme.colors.glass,
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.backgroundColor = currentTheme.colors.hover;
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.backgroundColor = currentTheme.colors.glass;
-                  }}
-                >
-                  <div className="flex flex-col items-center">
-                    <div className={getIconSizeClasses()} style={{ color: icon.color }}>
-                      {icon.icon}
-                    </div>
-                  </div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-black/35 text-accent backdrop-blur-md transition-colors duration-150 group-hover:bg-black/50">
+                  {icon.icon}
                 </div>
                 <span
-                  className={`${getTextSizeClasses()} text-white/80 text-center px-1 sm:px-2 py-1 rounded backdrop-blur-sm bg-black/20 w-full pointer-events-none`}
+                  className={`${getTextSizeClasses()} text-ink-1 text-center leading-4 px-1 w-full pointer-events-none [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]`}
                 >
                   {icon.name}
                 </span>
@@ -408,7 +366,7 @@ export function DesktopIcons({
                 type="button"
                 aria-label={icon.name}
                 key={icon.name}
-                className={`group flex flex-col items-center gap-1 cursor-pointer touch-target tap-feedback bg-transparent border-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg ${getIconContainerClasses()} ${selectedIcon === icon.name ? 'bg-white/20 p-2' : 'p-2'}`}
+                className={`group flex flex-col items-center gap-1 cursor-pointer touch-target tap-feedback bg-transparent border-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg ${getIconContainerClasses()} ${selectedIcon === icon.name ? 'bg-white/10 p-2' : 'p-2'}`}
                 onClick={e => handleIconClick(e, icon.name, icon.action)}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -417,29 +375,14 @@ export function DesktopIcons({
                   }
                 }}
                 onMouseEnter={() => handlePrefetch(icon.name)}
-                whileTap={{ scale: 0.92 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.12 }}
               >
-                <div
-                  className={`p-2 sm:p-3 rounded-lg backdrop-blur-md transition-all`}
-                  style={{
-                    backgroundColor: currentTheme.colors.glass,
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.backgroundColor = currentTheme.colors.hover;
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.backgroundColor = currentTheme.colors.glass;
-                  }}
-                >
-                  <div className="flex flex-col items-center">
-                    <div className={getIconSizeClasses()} style={{ color: icon.color }}>
-                      {icon.icon}
-                    </div>
-                  </div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-black/35 text-accent backdrop-blur-md transition-colors duration-150 group-hover:bg-black/50">
+                  {icon.icon}
                 </div>
                 <span
-                  className={`${getTextSizeClasses()} text-white/80 text-center px-1 sm:px-2 py-1 rounded backdrop-blur-sm bg-black/20 w-full pointer-events-none`}
+                  className={`${getTextSizeClasses()} text-ink-1 text-center leading-4 px-1 w-full pointer-events-none [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]`}
                 >
                   {icon.name}
                 </span>
@@ -452,24 +395,17 @@ export function DesktopIcons({
       <AnimatePresence>
         {clickHelpIcon && deviceType === 'desktop' && tooltipPosition && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-lg text-white/90 text-base rounded-lg border border-white/20 shadow-lg"
+            exit={{ opacity: 0, y: 4 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed z-40 flex items-center gap-2 px-3 h-8 bg-os-card text-ink-2 text-xs rounded-lg border border-line shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
             style={{
               left: `clamp(1rem, ${tooltipPosition.left + 120}px, calc(100vw - 300px))`,
               top: Math.max(20, tooltipPosition.top - 50),
             }}
           >
-            <IconInfoCircle className="animate-pulse" size={20} />
             <span>Double-click to open</span>
-            <div
-              className="absolute -bottom-2 left-6 w-4 h-4 bg-white/20 backdrop-blur-lg"
-              style={{
-                clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
-                transform: 'rotate(180deg)',
-              }}
-            />
           </motion.div>
         )}
       </AnimatePresence>

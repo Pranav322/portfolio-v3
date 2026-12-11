@@ -1,16 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import {
-  IconCircleX,
+  IconPlayerStopFilled,
   IconLoader2,
   IconMessageCircle,
-  IconMinus,
   IconRefresh,
-  IconSend,
-  IconSquare,
-  IconX,
+  IconArrowUp,
 } from '@tabler/icons-react';
-import { WindowWrapper } from '../ui/WindowWrapper';
+import { WindowFrame, TitleButton } from '../ui/os';
 import { TurnstileWidget } from '../ui/TurnstileWidget';
 
 interface PranavChatWindowProps {
@@ -37,7 +33,8 @@ type StreamEvent =
 
 const greeting: Message = {
   role: 'assistant',
-  content: "Hi! I'm Pranav AI. Ask about Pranav's skills, experience, or projects.",
+  content:
+    "Ask about Pranav's work, projects or experience. Answers come from his résumé and cite their source.",
 };
 
 const suggestions = [
@@ -51,14 +48,12 @@ const cleanText = (value: string) =>
 
 export function PranavChatWindow({ onClose }: PranavChatWindowProps) {
   const [isMaximized, setIsMaximized] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [messages, setMessages] = useState<Message[]>([greeting]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState('');
-  const dragControls = useDragControls();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -208,206 +203,140 @@ export function PranavChatWindow({ onClose }: PranavChatWindowProps) {
     setStatus('Chat cleared.');
   };
 
-  if (isMinimized) {
-    return (
-      <button
-        type="button"
-        onClick={() => setIsMinimized(false)}
-        className="fixed bottom-24 right-4 z-50 flex items-center gap-2 rounded-full border border-purple-400/20 bg-gray-950/95 px-4 py-2 text-sm text-purple-200 shadow-xl backdrop-blur transition hover:bg-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
-        aria-label="Restore Pranav AI"
-      >
-        <IconMessageCircle size={16} />
-        Pranav AI
-      </button>
-    );
-  }
-
   return (
-    <WindowWrapper
-      isMaximized={isMaximized}
+    <WindowFrame
+      title="Pranav AI"
+      path="~/pranav/ask"
+      icon={IconMessageCircle}
       onClose={onClose}
-      onMinimize={() => setIsMinimized(true)}
-      initialWidth={800}
+      isMaximized={isMaximized}
+      onToggleMaximize={() => setIsMaximized(m => !m)}
+      initialWidth={680}
       initialHeight={600}
+      scroll={false}
+      actions={
+        isVerified && messages.length > 1 ? (
+          <TitleButton label="Clear chat" onClick={clearChat}>
+            <IconRefresh size={16} stroke={1.5} />
+          </TitleButton>
+        ) : null
+      }
     >
-      <div className="h-full flex flex-col">
-        <motion.div
-          className="h-12 bg-gradient-to-r from-gray-800/50 to-gray-900/50 flex items-center justify-between px-4 cursor-move border-b border-white/10"
-          onPointerDown={event => !isMaximized && dragControls.start(event)}
-        >
-          <div className="flex items-center gap-3">
-            <div className="bg-purple-500/20 p-1.5 rounded-full">
-              <IconMessageCircle size={16} className="text-purple-400" />
-            </div>
-            <span className="text-white/90 text-sm font-medium">Pranav AI</span>
+      {isCheckingSession ? (
+        <div className="flex flex-1 items-center justify-center gap-2 text-[13px] text-ink-3">
+          <IconLoader2 className="animate-spin" size={16} stroke={1.5} />
+          Checking access
+        </div>
+      ) : !isVerified ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-5 p-6 text-center">
+          <div>
+            <h2 className="text-[15px] font-medium text-ink-1">Quick check before you chat</h2>
+            <p className="mt-1 max-w-[340px] text-[13px] leading-5 text-ink-3">
+              It keeps bots from running up the bill on the Azure model behind this.
+            </p>
           </div>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={clearChat}
-              title="Clear chat"
-              aria-label="Clear chat"
-              className="p-2 rounded-full hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/50"
-            >
-              <IconRefresh size={14} className="text-white/80" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsMinimized(true)}
-              title="Minimize"
-              aria-label="Minimize"
-              className="p-2 rounded-full hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/50"
-            >
-              <IconMinus size={14} className="text-white/80" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsMaximized(!isMaximized)}
-              title={isMaximized ? 'Restore' : 'Maximize'}
-              aria-label={isMaximized ? 'Restore' : 'Maximize'}
-              className="p-2 rounded-full hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/50"
-            >
-              <IconSquare size={14} className="text-white/80" />
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              title="Close"
-              aria-label="Close"
-              className="p-2 rounded-full hover:bg-red-500/20 focus-visible:ring-2 focus-visible:ring-white/50"
-            >
-              <IconX size={14} className="text-white/80" />
-            </button>
-          </div>
-        </motion.div>
-
-        {isCheckingSession ? (
-          <div className="flex flex-1 items-center justify-center text-white/60">
-            <IconLoader2 className="mr-2 animate-spin" size={18} /> Checking chat access…
-          </div>
-        ) : !isVerified ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-5 p-6 text-center">
-            <div>
-              <h2 className="text-lg font-medium text-white/90">Verify to chat</h2>
-              <p className="mt-1 text-sm text-white/55">
-                This keeps the public Azure demo fast and available for everyone.
-              </p>
-            </div>
-            <TurnstileWidget onVerified={() => setIsVerified(true)} />
-          </div>
-        ) : (
-          <>
-            <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4 custom-scrollbar mobile-hide-scrollbar">
-              <div className="space-y-3">
-                <AnimatePresence initial={false}>
-                  {messages.map((message, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                    >
-                      <div
-                        className={`max-w-[85%] rounded-lg border p-3 sm:p-4 ${
-                          message.role === 'user'
-                            ? 'border-purple-500/20 bg-purple-500/10'
-                            : message.failed
-                              ? 'border-red-400/20 bg-red-400/5'
-                              : 'border-white/10 bg-white/5'
+          <TurnstileWidget onVerified={() => setIsVerified(true)} />
+        </div>
+      ) : (
+        <>
+          <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar mobile-hide-scrollbar px-4 py-5 sm:px-6">
+            <div className="mx-auto max-w-[560px] space-y-4">
+              {messages.map((message, index) =>
+                message.role === 'user' ? (
+                  <div key={index} className="flex justify-end">
+                    <p className="max-w-[85%] whitespace-pre-wrap rounded-xl bg-os-raised px-3.5 py-2.5 text-[14px] leading-[22px] text-ink-1">
+                      {message.content}
+                    </p>
+                  </div>
+                ) : (
+                  <div key={index} className="max-w-[92%]">
+                    {message.content ? (
+                      <p
+                        className={`whitespace-pre-wrap text-[14px] leading-[22px] ${
+                          message.failed ? 'text-[#e5484d]' : 'text-ink-2'
                         }`}
                       >
-                        {message.content ? (
-                          <p className="whitespace-pre-wrap text-xs text-white/75 sm:text-sm">
-                            {cleanText(message.content)}
-                          </p>
-                        ) : (
-                          <span className="flex items-center gap-2 text-sm text-white/55">
-                            <IconLoader2 size={14} className="animate-spin text-purple-400" />
-                            Searching Pranav&apos;s résumé…
-                          </span>
-                        )}
-                        {message.citations && message.citations.length > 0 && (
-                          <div className="mt-3 flex flex-wrap gap-2 border-t border-white/10 pt-3">
-                            {message.citations.map(citation => (
-                              <span
-                                key={`${citation.fileId ?? ''}:${citation.filename}`}
-                                className="rounded-full border border-purple-400/20 bg-purple-400/10 px-2.5 py-1 text-xs text-purple-200"
-                              >
-                                Source: {citation.filename}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-
-                {messages.length === 1 && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {suggestions.map(suggestion => (
+                        {cleanText(message.content)}
+                      </p>
+                    ) : (
+                      <span className="flex items-center gap-2 text-[13px] text-ink-3">
+                        <IconLoader2 size={14} stroke={1.5} className="animate-spin" />
+                        Reading the résumé
+                      </span>
+                    )}
+                    {message.citations && message.citations.length > 0 && (
+                      <p className="mt-2 font-mono text-xs text-ink-3">
+                        Source: {message.citations.map(c => c.filename).join(', ')}
+                      </p>
+                    )}
+                  </div>
+                )
+              )}
+              {messages.length === 1 && (
+                <ul className="space-y-1 pt-2">
+                  {suggestions.map(suggestion => (
+                    <li key={suggestion}>
                       <button
                         type="button"
-                        key={suggestion}
                         onClick={() => sendMessage(suggestion)}
-                        className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-left text-xs text-white/60 transition hover:bg-white/10 hover:text-white/80"
+                        className="w-full rounded-lg border border-line px-3 py-2 text-left text-[13px] text-ink-2 hover:bg-os-card hover:text-ink-1 transition-colors duration-150"
                       >
                         {suggestion}
                       </button>
-                    ))}
-                  </div>
-                )}
-                <div ref={messagesEndRef} />
-              </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div ref={messagesEndRef} />
             </div>
+          </div>
 
-            <div className="border-t border-white/10 bg-white/5 p-3">
-              <div className="flex h-10 gap-2">
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={input}
-                  maxLength={1000}
-                  onChange={event => setInput(event.target.value)}
-                  onKeyDown={event => {
-                    if (event.key === 'Enter' && !event.shiftKey) {
-                      event.preventDefault();
-                      sendMessage();
-                    }
-                  }}
-                  placeholder="Ask about Pranav…"
-                  aria-label="Message Pranav AI"
-                  className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 text-xs text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-purple-500/50 sm:px-4 sm:text-sm"
-                  disabled={isLoading}
-                />
-                {isLoading ? (
-                  <button
-                    type="button"
-                    onClick={() => abortRef.current?.abort()}
-                    aria-label="Stop response"
-                    className="rounded-lg border border-red-400/20 bg-red-400/10 px-3 text-red-300 transition hover:bg-red-400/20 sm:px-4"
-                  >
-                    <IconCircleX size={16} />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => sendMessage()}
-                    disabled={!input.trim()}
-                    aria-label="Send message"
-                    className="rounded-lg border border-white/10 bg-white/5 px-3 transition hover:bg-white/10 disabled:opacity-40 sm:px-4"
-                  >
-                    <IconSend size={16} className="text-purple-400" />
-                  </button>
-                )}
-              </div>
-              <p className="sr-only" role="status" aria-live="polite">
-                {status}
-              </p>
+          <div className="shrink-0 border-t border-line p-3">
+            <div className="mx-auto flex max-w-[560px] items-center gap-2 rounded-xl border border-line bg-os-sunk p-1.5 pl-3 focus-within:border-ink-3 transition-colors duration-150">
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                maxLength={1000}
+                onChange={event => setInput(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    sendMessage();
+                  }
+                }}
+                placeholder="Ask about Pranav"
+                aria-label="Message Pranav AI"
+                className="h-8 flex-1 bg-transparent text-[14px] text-ink-1 placeholder:text-ink-3 focus:outline-none"
+                disabled={isLoading}
+              />
+              {isLoading ? (
+                <button
+                  type="button"
+                  onClick={() => abortRef.current?.abort()}
+                  aria-label="Stop response"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-os-raised text-ink-1 hover:bg-[#2e2e31] transition-colors duration-150"
+                >
+                  <IconPlayerStopFilled size={14} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => sendMessage()}
+                  disabled={!input.trim()}
+                  aria-label="Send message"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-[#141415] hover:brightness-110 active:scale-[0.97] disabled:bg-os-raised disabled:text-ink-3 transition-[filter,transform,background-color] duration-150"
+                >
+                  <IconArrowUp size={16} stroke={2} />
+                </button>
+              )}
             </div>
-          </>
-        )}
-      </div>
-    </WindowWrapper>
+            <p className="sr-only" role="status" aria-live="polite">
+              {status}
+            </p>
+          </div>
+        </>
+      )}
+    </WindowFrame>
   );
 }

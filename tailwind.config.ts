@@ -18,6 +18,27 @@ module.exports = {
       colors: {
         background: 'var(--background)',
         foreground: 'var(--foreground)',
+        // Graphite ramp: every surface, border and text colour in the windows comes from here
+        os: {
+          sunk: '#12110f',
+          bg: '#161513',
+          card: '#1c1a18',
+          raised: '#262421',
+        },
+        ink: {
+          1: '#efe9de',
+          2: '#aaa398',
+          3: '#8a847a',
+        },
+        line: 'rgba(239, 233, 222, 0.09)',
+        accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
+      },
+      fontFamily: {
+        sans: ['var(--font-geist-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-geist-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      transitionTimingFunction: {
+        out: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },

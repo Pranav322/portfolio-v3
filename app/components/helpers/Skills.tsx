@@ -1,22 +1,27 @@
+// Matches public/backend_dev.pdf (Mar 2026). Ordered by how much each group is used day to day.
 export const skills = [
   {
-    category: 'Languages',
-    items: ['JavaScript', 'TypeScript', 'Python', 'Java', 'SQL', 'dart'],
-  },
-  {
-    category: 'Frontend',
-    items: ['React', 'Next.js', 'TailwindCSS', 'HTML/CSS', 'Redux', 'Flutter'],
-  },
-  {
     category: 'Backend',
-    items: ['Node.js', 'Express', 'Django', 'REST APIs', 'GraphQL'],
+    items: ['FastAPI', 'Node.js', 'Express', 'REST APIs', 'JWT auth', 'Background workers'],
   },
   {
-    category: 'Database',
-    items: ['PostgreSQL', 'MongoDB', 'Redis', 'Firebase'],
+    category: 'Data and infrastructure',
+    items: ['PostgreSQL', 'pgvector', 'Redis', 'MongoDB', 'Docker', 'Google Cloud'],
   },
   {
-    category: 'DevOps',
-    items: ['Docker', 'Git', 'AWS', 'CI/CD', 'Linux'],
+    category: 'AI',
+    items: ['RAG', 'LLM integration', 'Azure OpenAI', 'LiteLLM'],
+  },
+  {
+    category: 'Languages',
+    items: ['Python', 'TypeScript', 'JavaScript', 'SQL', 'Dart'],
+  },
+  {
+    category: 'Frontend and mobile',
+    items: ['Next.js', 'React', 'Tailwind CSS', 'Flutter'],
+  },
+  {
+    category: 'Tools',
+    items: ['Git', 'LambdaTest', 'FFmpeg', 'Razorpay', 'Postman'],
   },
 ];

@@ -76,7 +76,7 @@ const FloatingDockMobile = ({ items, className }: { items: DockItem[]; className
                     },
                   }}
                   transition={{ delay: (items.length - 1 - idx) * 0.05 }}
-                  className="flex items-center gap-2 bg-gray-50 dark:bg-neutral-900 rounded-full px-3 py-2"
+                  className="flex items-center gap-2 h-9 rounded-lg border border-line bg-os-card px-3"
                 >
                   {isLink ? (
                     <Link
@@ -102,9 +102,7 @@ const FloatingDockMobile = ({ items, className }: { items: DockItem[]; className
                       {Content}
                     </button>
                   )}
-                  <span className="text-xs text-neutral-700 dark:text-neutral-300 whitespace-nowrap">
-                    {item.title}
-                  </span>
+                  <span className="text-[13px] text-ink-1 whitespace-nowrap">{item.title}</span>
                 </motion.div>
               );
             })}
@@ -114,11 +112,11 @@ const FloatingDockMobile = ({ items, className }: { items: DockItem[]; className
       <motion.button
         onClick={() => setOpen(!open)}
         whileTap={{ scale: 0.95 }}
-        className="h-12 w-12 rounded-full bg-gray-50 dark:bg-neutral-800 flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+        className="h-11 w-11 rounded-xl border border-line bg-os-card/90 backdrop-blur-md flex items-center justify-center hover:bg-os-raised transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         aria-label="Toggle menu"
       >
         <motion.div animate={{ rotate: open ? 45 : 0 }} transition={{ duration: 0.2 }}>
-          <IconLayoutNavbarCollapse className="h-5 w-5 text-neutral-500 dark:text-neutral-400" />
+          <IconLayoutNavbarCollapse size={18} stroke={1.5} className="text-ink-2" />
         </motion.div>
       </motion.button>
     </div>
@@ -132,17 +130,12 @@ const FloatingDockDesktop = ({ items, className }: { items: DockItem[]; classNam
       onMouseMove={e => mouseX.set(e.pageX)}
       onMouseLeave={() => mouseX.set(Infinity)}
       className={cn(
-        'hidden md:flex h-16 gap-2 lg:gap-4 items-end rounded-2xl bg-gray-50 dark:bg-neutral-900 px-3 lg:px-4 pb-3 shadow-lg backdrop-blur-sm',
+        'hidden md:flex h-14 gap-2 items-end rounded-2xl border border-white/10 bg-black/35 px-2.5 pb-2 backdrop-blur-xl',
         className
       )}
-      initial={{ y: 100, opacity: 0 }}
+      initial={{ y: 8, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{
-        type: 'spring',
-        stiffness: 300,
-        damping: 30,
-        delay: 0.2,
-      }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
     >
       {items.map(item => (
         <IconContainer mouseX={mouseX} key={item.title} {...item} />
@@ -184,32 +177,32 @@ const IconContainer = React.memo(function IconContainer({
     return val - bounds.x - bounds.width / 2;
   });
 
-  let widthTransform = useTransform(distance, [-150, 0, 150], [40, 80, 40]);
-  let heightTransform = useTransform(distance, [-150, 0, 150], [40, 80, 40]);
+  let widthTransform = useTransform(distance, [-150, 0, 150], [40, 56, 40]);
+  let heightTransform = useTransform(distance, [-150, 0, 150], [40, 56, 40]);
 
-  let widthTransformIcon = useTransform(distance, [-150, 0, 150], [20, 40, 20]);
-  let heightTransformIcon = useTransform(distance, [-150, 0, 150], [20, 40, 20]);
+  let widthTransformIcon = useTransform(distance, [-150, 0, 150], [18, 24, 18]);
+  let heightTransformIcon = useTransform(distance, [-150, 0, 150], [18, 24, 18]);
 
   let width = useSpring(widthTransform, {
     mass: 0.1,
-    stiffness: 150,
-    damping: 12,
+    stiffness: 300,
+    damping: 30,
   });
   let height = useSpring(heightTransform, {
     mass: 0.1,
-    stiffness: 150,
-    damping: 12,
+    stiffness: 300,
+    damping: 30,
   });
 
   let widthIcon = useSpring(widthTransformIcon, {
     mass: 0.1,
-    stiffness: 150,
-    damping: 12,
+    stiffness: 300,
+    damping: 30,
   });
   let heightIcon = useSpring(heightTransformIcon, {
     mass: 0.1,
-    stiffness: 150,
-    damping: 12,
+    stiffness: 300,
+    damping: 30,
   });
 
   const [hovered, setHovered] = useState(false);
@@ -224,15 +217,16 @@ const IconContainer = React.memo(function IconContainer({
       style={{ width, height }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="aspect-square rounded-full bg-gray-200 dark:bg-neutral-800 flex items-center justify-center relative"
+      className="aspect-square rounded-xl bg-white/[0.07] text-ink-1 hover:text-accent transition-colors duration-150 flex items-center justify-center relative"
     >
       <AnimatePresence>
         {(hovered || focused) && (
           <motion.div
-            initial={{ opacity: 0, y: 10, x: '-50%' }}
+            initial={{ opacity: 0, y: 4, x: '-50%' }}
             animate={{ opacity: 1, y: 0, x: '-50%' }}
             exit={{ opacity: 0, y: 2, x: '-50%' }}
-            className="px-2 py-0.5 whitespace-pre rounded-md bg-gray-100 border dark:bg-neutral-800 dark:border-neutral-900 dark:text-white border-gray-200 text-neutral-700 absolute left-1/2 -translate-x-1/2 -top-8 w-fit text-xs"
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="px-2 h-6 flex items-center whitespace-pre rounded-md border border-line bg-os-card text-ink-1 absolute left-1/2 -translate-x-1/2 -top-8 w-fit text-xs"
           >
             {title}
           </motion.div>
@@ -248,7 +242,7 @@ const IconContainer = React.memo(function IconContainer({
   );
 
   const containerClass =
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 rounded-full';
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-xl';
 
   if (isLink) {
     return (

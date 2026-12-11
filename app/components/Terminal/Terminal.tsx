@@ -1,6 +1,10 @@
 import React, { ChangeEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { IconTerminal2 } from '@tabler/icons-react';
 import { safeEvaluate } from '@/lib/math';
+import { profile } from '../helpers/Profile';
+import { projects } from '../helpers/Projects';
+import { experiences } from '../helpers/Experience';
+import { skills } from '../helpers/Skills';
 
 const TerminalHint = () => (
   <div className="text-xs mb-2 sm:mb-4 text-gray-500">
@@ -14,42 +18,42 @@ const Terminalcomp = () => {
   const [commandHistory, setCommandHistory] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [currentDirectory, setCurrentDirectory] = useState('~');
-  const [fileSystem, setFileSystem] = useState({
+  // Mutated in place by mkdir/touch/rm, so no setter is needed
+  const [fileSystem] = useState({
     '~': {
       type: 'directory',
       contents: {
         'about.txt': {
           type: 'file',
-          content:
-            'I am Pranav, currently pursuing B.E in computer science from chandigarh university.',
+          content: `${profile.name}\n${profile.role} at ${profile.company}\n\n${profile.bio.join('\n\n')}\n\n${profile.education.degree}, ${profile.education.school} (${profile.education.period})`,
         },
         projects: {
           type: 'directory',
-          contents: {
-            'teamfinder.txt': { type: 'file', content: 'Team collaboration platform' },
-            'spotify-bot.txt': { type: 'file', content: 'Telegram bot for Spotify integration' },
-            'quizapp.txt': { type: 'file', content: 'Interactive quiz application' },
-            'electrade.txt': { type: 'file', content: 'Electronics trading platform' },
-          },
+          contents: Object.fromEntries(
+            projects.map(p => [
+              `${p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`,
+              {
+                type: 'file',
+                content: `${p.title} (${p.year})\n${p.tagline}\n\n${p.description}\n\nStack: ${p.techStack.join(', ')}\nSource: ${p.githubUrl}${p.liveUrl ? `\nLive: ${p.liveUrl}` : ''}`,
+              },
+            ])
+          ),
         },
         experience: {
           type: 'directory',
-          contents: {
-            'gradguide-internship.txt': {
-              type: 'file',
-              content:
-                "GradGuide - LLM Developer Intern (Backend) (May 2025 - Aug 2025)\n\nBackend developer specializing in FastAPI and large language model (LLM) integration, with experience building scalable APIs, deploying AI systems, and delivering production-ready applications.\n\nKey Responsibilities:\n• Developed a RAG-based chatbot API using FastAPI, enabling context-aware conversational responses\n• Built a recommendation engine that generated personalized outputs based on user profile details\n• Handled deployment and storage on Google Cloud Platform (GCP) for scalable hosting and data management\n• Designed and implemented backend services for the company's internal CRM system\n• Integrated LLM capabilities into existing backend infrastructure\n\nTechnologies: Python, FastAPI, LLM Integration, RAG Systems, Google Cloud Platform (GCP), PostgreSQL, MongoDB, Docker, Git, Postman\n\nKey Achievements:\n• Successfully deployed RAG-based chatbot API with context-aware responses\n• Built and optimized recommendation engine for personalized user experiences\n• Implemented scalable backend services on GCP with proper data management\n• Contributed to internal CRM system architecture and development",
-            },
-            'summary.txt': {
-              type: 'file',
-              content:
-                'EXPERIENCE SUMMARY\n\nTotal Experience: 3 months\nCurrent Role: LLM Developer Intern\nCompanies Worked: 1\nProjects Completed: 2+ (RAG Chatbot API, Recommendation Engine)\n\nCore Technologies:\n• Languages: Python, JavaScript\n• Backend: FastAPI, Flask\n• AI/ML: LLM Integration, RAG Systems\n• Cloud: Google Cloud Platform (GCP)\n• Databases: PostgreSQL, MongoDB\n• Tools: Git, Docker, Postman, VS Code\n\nSpecialization: Backend development with focus on AI/ML integration and scalable API development.',
-            },
-          },
+          contents: Object.fromEntries(
+            experiences.map(e => [
+              `${e.id}.txt`,
+              {
+                type: 'file',
+                content: `${e.role}, ${e.company}\n${e.duration} · ${e.type} · ${e.location}\n\n${e.summary}\n\n${e.highlights.map(h => `- ${h}`).join('\n')}\n\nStack: ${e.technologies.join(', ')}`,
+              },
+            ])
+          ),
         },
         'skills.txt': {
           type: 'file',
-          content: 'React, Node.js, Express, MongoDB, Python, Django, Flutter',
+          content: skills.map(g => `${g.category}: ${g.items.join(', ')}`).join('\n'),
         },
         'contact.txt': {
           type: 'file',
@@ -61,7 +65,6 @@ const Terminalcomp = () => {
   const terminalRef = useRef(null);
   const [userName, setUserName] = useState('');
   const [isAskingName, setIsAskingName] = useState(false);
-  const [visitedBefore, setVisitedBefore] = useState(false);
 
   useEffect(() => {
     const checkVisitor = async () => {
@@ -361,29 +364,17 @@ const Terminalcomp = () => {
 
       case 'experience':
         output = (
-          <div className="space-y-3">
-            <div className="text-yellow-400 font-bold">PROFESSIONAL EXPERIENCE</div>
-            <div className="space-y-4">
-              <div className="border-l-2 border-green-400 pl-3">
-                <div className="text-green-400 font-semibold">
-                  GradGuide - LLM Developer Intern (Backend)
+          <div className="space-y-4">
+            {experiences.map(e => (
+              <div key={e.id}>
+                <div className="text-neutral-100">
+                  {e.role}, {e.company}
                 </div>
-                <div className="text-blue-400 text-sm">May 2025 - Aug 2025 | Remote</div>
-                <div className="text-gray-300 mt-1 text-sm">
-                  Backend developer specializing in FastAPI and large language model (LLM)
-                  integration.
-                </div>
-                <div className="text-cyan-400 text-sm mt-1">
-                  Tech: Python, FastAPI, LLM Integration, RAG Systems, GCP, PostgreSQL, MongoDB
-                </div>
+                <div className="text-neutral-500">{e.duration}</div>
+                <div className="text-neutral-400 mt-1">{e.summary}</div>
               </div>
-            </div>
-            <div className="text-gray-400 text-sm mt-3">
-              💡 Tip: Navigate to ~/experience/ directory to explore detailed files
-            </div>
-            <div className="text-gray-400 text-sm mt-2">
-              📝 Currently pursuing B.E. in Computer Science at Chandigarh University (2022-2026)
-            </div>
+            ))}
+            <div className="text-neutral-500">Details: cd experience, then cat a file</div>
           </div>
         );
         break;

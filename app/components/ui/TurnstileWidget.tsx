@@ -82,7 +82,11 @@ export function TurnstileWidget({ onVerified }: TurnstileWidgetProps) {
   }, [scriptReady, siteKey, verifyToken]);
 
   if (!siteKey) {
-    return <p className="text-sm text-red-300">Chat verification is not configured.</p>;
+    return (
+      <p className="text-[13px] text-ink-3">
+        Chat verification isn&apos;t set up on this deployment
+      </p>
+    );
   }
 
   return (
@@ -93,12 +97,12 @@ export function TurnstileWidget({ onVerified }: TurnstileWidgetProps) {
         onLoad={() => setScriptReady(true)}
       />
       <div ref={containerRef} className="min-h-[65px] w-full" />
-      <p className="text-center text-xs text-white/50" aria-live="polite">
+      <p className="min-h-4 text-center text-xs text-ink-3" aria-live="polite">
         {status === 'checking'
-          ? 'Verifying…'
+          ? 'Verifying'
           : status === 'error'
-            ? 'Verification failed. Please try again.'
-            : 'A quick verification protects the public demo from abuse.'}
+            ? 'Verification failed, try again'
+            : ''}
       </p>
     </div>
   );

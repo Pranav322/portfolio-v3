@@ -1,6 +1,6 @@
 'use client';
 import { ToggleButton } from './components/ui/ButtonToggle';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import FloatingDockDemo from './components/Navbar';
 import { DesktopIcons } from './components/ui/DesktopIcons';
 import { Quote } from './components/ui/Quote';
@@ -8,21 +8,27 @@ import dynamic from 'next/dynamic';
 
 const Terminalcomp = dynamic(() => import('./components/Terminal/Terminal'), {
   ssr: false,
-  loading: () => <div className="text-white text-center">Loading Terminal...</div>,
+  loading: () => <div className="text-ink-3 text-[13px] text-center">Starting terminal</div>,
 });
 
-const BrowserWindow = dynamic(
-  () => import('./components/windows/BrowserWindow').then(mod => mod.BrowserWindow),
-  { ssr: false }
-);
+const WALLPAPER_KEY = 'portfolio-wallpaper';
 
 export default function Home() {
   const [isCLI, setIsCLI] = useState(false);
-  const [wallpaper, setWallpaper] = useState<string | null>(null);
+  const [wallpaper, setWallpaper] = useState<string>('');
+
+  useEffect(() => {
+    const saved = localStorage.getItem(WALLPAPER_KEY);
+    if (saved !== null) setWallpaper(saved);
+  }, []);
 
   const handleWallpaperChange = (newWallpaper: string) => {
-    console.log('New wallpaper:', newWallpaper); // Debug log
     setWallpaper(newWallpaper);
+    try {
+      localStorage.setItem(WALLPAPER_KEY, newWallpaper);
+    } catch {
+      // Uploaded images can exceed the storage quota; they just won't persist
+    }
   };
 
   // Add this style to your main container
@@ -36,12 +42,11 @@ export default function Home() {
     : {};
 
   return (
-    <div
-      className="relative h-screen w-full dark:bg-black bg-white dark:bg-dot-white/[0.2] bg-dot-black/[0.2]"
-      style={backgroundStyle}
-    >
+    <div className="relative h-screen w-full bg-black bg-dot-white/[0.2]" style={backgroundStyle}>
       {/* Radial gradient for the container to give a faded look */}
-      <div className="absolute pointer-events-none inset-0 flex items-center justify-center dark:bg-black bg-white [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]"></div>
+      {!wallpaper && (
+        <div className="absolute pointer-events-none inset-0 bg-black [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]" />
+      )}
 
       {/* Add Quote component here */}
       {!isCLI && <Quote />}

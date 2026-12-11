@@ -1,16 +1,10 @@
-import { motion } from 'framer-motion';
-
 export function Quote() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="absolute top-4 right-4 max-w-xs lg:max-w-md bg-white/5 backdrop-blur-sm p-3 lg:p-4 rounded-lg border border-white/10 hidden lg:block"
-    >
-      <p className="text-white/60 text-sm italic mb-2">
+    <figure className="absolute top-4 right-4 hidden lg:block max-w-[340px] rounded-xl border border-white/10 bg-black/35 backdrop-blur-xl px-4 py-3">
+      <blockquote className="text-[13px] leading-5 text-ink-2">
         &ldquo;Some people never go crazy. What truly horrible lives they must lead.&rdquo;
-      </p>
-      <p className="text-white/40 text-xs text-right">— Charles Bukowski</p>
-    </motion.div>
+      </blockquote>
+      <figcaption className="mt-2 font-mono text-xs text-ink-3">Charles Bukowski</figcaption>
+    </figure>
   );
 }
